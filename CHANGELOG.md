@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [15.2.0] - 2026-12-09
+
+### Dependencies
+- **ch.admin.bit.jeap:jeap-spring-boot-parent**: 42.3.1 → 42.5.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-web**: 17.0.0 → 17.2.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-adapter-malware-aws-s3**: 17.0.0 → 17.2.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-test**: 17.0.0 → 17.2.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-adapter-kafka**: 17.0.0 → 17.2.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-adapter-objectstorage**: 17.0.0 → 17.2.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-domain**: 17.0.0 → 17.2.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-persistence**: 17.0.0 → 17.2.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-adapter-metrics**: 17.0.0 → 17.2.0 (minor)
+- **ch.admin.bit.jeap:jeap-oauth-mock-server**: 12.1.0 → 12.2.0 (minor)
+- **ch.admin.bit.jeap.jme:jme-spring-boot-integration-test**: 10.3.0 → 10.4.0 (minor)
+
 ## [15.1.0] - 2026-12-09
 
 ### Dependencies
