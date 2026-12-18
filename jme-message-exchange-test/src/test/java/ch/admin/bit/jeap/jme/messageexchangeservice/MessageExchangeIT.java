@@ -312,4 +312,77 @@ class MessageExchangeIT extends BootServiceSpringIntegrationTestBase {
                 });
     }
 
+    @Test
+    void downloadMessages_thenDownloadMetricsAreExported() {
+        // the services run for the whole test class: other tests' downloads count too, so compare with the values before
+        String prometheusBefore = prometheus();
+        double partnerV4DownloadsBefore = sumOfCompleted(prometheusBefore, "jeap_mes_message_download_seconds_count", "partner_v4");
+        double partnerV4BytesBefore = sumOfCompleted(prometheusBefore, "jeap_mes_message_download_bytes_sum", "partner_v4");
+        double internalV3DownloadsBefore = sumOfCompleted(prometheusBefore, "jeap_mes_message_download_seconds_count", "internal_v3");
+
+        // partner v4 download
+        String internalMessageId = given().baseUri(APP_BASE_URL)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                .post("/api/messages/internal?contentType=application/json")
+                .getBody().asString();
+        int partnerV4BodyLength = given().baseUri(APP_BASE_URL)
+                .accept(MediaType.APPLICATION_JSON_VALUE)
+                .header(HEADER_BP_ID, "123")
+                .when()
+                .get("/api/messages/partner/" + internalMessageId + "?contentType=application/json")
+                .then()
+                .statusCode(200)
+                .extract().asByteArray().length;
+        assertThat(partnerV4BodyLength).isPositive();
+
+        // internal v3 download, available once the malware scan has completed
+        String partnerMessageId = given().baseUri(APP_BASE_URL)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                .post("/api/messages/partner?contentType=application/json")
+                .getBody().asString();
+        await()
+                .atMost(TEST_TIMEOUT)
+                .pollInterval(2, TimeUnit.SECONDS)
+                .until(() -> given().baseUri(APP_BASE_URL)
+                        .accept(MediaType.APPLICATION_JSON_VALUE)
+                        .when()
+                        .get("/api/messages/internal/" + partnerMessageId + "?contentType=application/json")
+                        .statusCode() == 200);
+
+        await()
+                .atMost(TEST_TIMEOUT)
+                .untilAsserted(() -> {
+                    String prometheus = prometheus();
+                    assertThat(sumOfCompleted(prometheus, "jeap_mes_message_download_seconds_count", "partner_v4"))
+                            .isGreaterThanOrEqualTo(partnerV4DownloadsBefore + 1);
+                    // the bytes read from S3 are the body passed through by the client service
+                    assertThat(sumOfCompleted(prometheus, "jeap_mes_message_download_bytes_sum", "partner_v4"))
+                            .isGreaterThanOrEqualTo(partnerV4BytesBefore + partnerV4BodyLength);
+                    assertThat(sumOfCompleted(prometheus, "jeap_mes_message_download_seconds_count", "internal_v3"))
+                            .isGreaterThanOrEqualTo(internalV3DownloadsBefore + 1);
+                });
+    }
+
+    private static String prometheus() {
+        return given().baseUri(SCS_BASE_URL)
+                .when()
+                .get("/actuator/prometheus")
+                .then()
+                .statusCode(200)
+                .extract().asString();
+    }
+
+    /**
+     * Sums the values of the given Prometheus series for completed downloads of the given API.
+     */
+    private static double sumOfCompleted(String prometheus, String series, String api) {
+        return prometheus.lines()
+                .filter(line -> line.startsWith(series + "{"))
+                .filter(line -> line.contains("api=\"" + api + "\"") && line.contains("outcome=\"completed\""))
+                .mapToDouble(line -> Double.parseDouble(line.substring(line.lastIndexOf(' ') + 1)))
+                .sum();
+    }
+
 }

@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [18.3.0] - 2026-12-21
+
+### Dependencies
+- **ch.admin.bit.jeap:jeap-message-exchange-web**: 18.2.0 → 18.3.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-adapter-malware-aws-s3**: 18.2.0 → 18.3.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-test**: 18.2.0 → 18.3.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-adapter-kafka**: 18.2.0 → 18.3.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-adapter-objectstorage**: 18.2.0 → 18.3.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-domain**: 18.2.0 → 18.3.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-persistence**: 18.1.0 → 18.3.0 (minor)
+- **ch.admin.bit.jeap:jeap-message-exchange-adapter-metrics**: 18.1.0 → 18.3.0 (minor)
+
 ## [18.2.0] - 2026-12-19
 
 ### Dependencies
